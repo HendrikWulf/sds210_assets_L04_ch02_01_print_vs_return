@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print vs Return Visualizer</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        h3 {
+            margin-top: 0;
+            color: #1e293b;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+        .scenarios {
+            display: flex;
+            gap: 20px;
+        }
+        .scenario-box {
+            flex: 1;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+        .scenario-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+        .execution-block {
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: bold;
+        }
+        .visual-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .box-screen {
+            flex: 1;
+            background: #0f172a;
+            color: #10b981;
+            border-radius: 6px;
+            padding: 10px;
+            min-height: 80px;
+            font-family: monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .box-screen-title { color: #64748b; font-size: 0.75rem; margin-bottom: 5px; font-family: sans-serif; text-transform: uppercase;}
+        .box-memory {
+            flex: 1;
+            background: white;
+            border: 2px dashed #94a3b8;
+            color: #334155;
+            border-radius: 6px;
+            padding: 10px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .box-memory-title { color: #94a3b8; font-size: 0.75rem; margin-bottom: 5px; text-transform: uppercase; font-weight: bold; }
+        .data-packet {
+            background: #3b82f6;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-family: monospace;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.5s ease;
+        }
+        .data-none { background: #94a3b8; }
+        .data-error { background: #ef4444; animation: shake 0.4s; }
+        .data-success { background: #10b981; transform: scale(1.1); }
+        
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, opacity 0.2s;
+            font-size: 0.95rem;
+        }
+        .btn-run { background-color: #3b82f6; color: white; }
+        .btn-run:hover:not(:disabled) { background-color: #2563eb; }
+        .btn-reset { background-color: #e2e8f0; color: #475569; }
+        .btn-reset:hover { background-color: #cbd5e1; }
+        
+        .explanation {
+            background: #e0f2fe;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            border-radius: 4px;
+            color: #0369a1;
+            font-size: 0.95rem;
+            text-align: center;
+            line-height: 1.5;
+            min-height: 45px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h3>The "Print vs Return" Visualizer</h3>
+    
+    <div class="scenarios">
+        <div class="scenario-box">
+            <div class="scenario-title">Print (For Humans)</div>
+            <div class="code-block">
+                def get_data():<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;print(50)
+            </div>
+            <div class="execution-block">result = get_data() * 2</div>
+            <div class="visual-area">
+                <div class="box-screen">
+                    <div class="box-screen-title">The Screen</div>
+                    <div class="data-packet" id="p-screen">50</div>
+                </div>
+                <div class="box-memory">
+                    <div class="box-memory-title">Memory (result)</div>
+                    <div class="data-packet data-none" id="p-mem">None</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="scenario-box">
+            <div class="scenario-title">Return (For Computers)</div>
+            <div class="code-block">
+                def get_data():<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;return 50
+            </div>
+            <div class="execution-block">result = get_data() * 2</div>
+            <div class="visual-area">
+                <div class="box-screen">
+                    <div class="box-screen-title">The Screen</div>
+                    <div class="data-packet" id="r-screen" style="visibility: hidden;">50</div>
+                </div>
+                <div class="box-memory">
+                    <div class="box-memory-title">Memory (result)</div>
+                    <div class="data-packet" id="r-mem">50</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-run" id="btn-run" onclick="runSimulation()">Run Code</button>
+        <button class="btn-reset" onclick="resetState()">Reset</button>
+    </div>
+    
+    <div class="explanation" id="explanation">
+        Click <b>Run Code</b> to see what happens when you try to do math with a function that only uses <code>print()</code>.
+    </div>
+</div>
+
+<script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+    async function runSimulation() {
+        document.getElementById('btn-run').disabled = true;
+        
+        const pScreen = document.getElementById('p-screen');
+        const pMem = document.getElementById('p-mem');
+        const rMem = document.getElementById('r-mem');
+        const exp = document.getElementById('explanation');
+
+        // Step 1: Function call executes
+        exp.innerHTML = "Executing <code>get_data()</code>...";
+        
+        // Print side: goes to screen, leaves None in memory
+        pScreen.style.opacity = '1';
+        pScreen.style.transform = 'scale(1)';
+        
+        // Return side: goes straight to memory
+        rMem.style.opacity = '1';
+        rMem.style.transform = 'scale(1)';
+
+        await sleep(1200);
+
+        // Step 2: Assigning to memory on Print side
+        pMem.style.opacity = '1';
+        pMem.style.transform = 'scale(1)';
+        exp.innerHTML = "<code>print</code> displays to the screen, but returns <code>None</code> to memory! <code>return</code> hands <code>50</code> directly to memory.";
+
+        await sleep(1500);
+
+        // Step 3: Math execution (* 2)
+        exp.innerHTML = "Now attempting the math: <code>result * 2</code>...";
+        await sleep(1000);
+
+        // Print side fails
+        pMem.classList.add('data-error');
+        pMem.textContent = "TypeError!";
+        
+        // Return side succeeds
+        rMem.classList.add('data-success');
+        rMem.textContent = "100";
+
+        exp.innerHTML = "<b>Crash!</b> The Print function caused a <code>TypeError</code> because it tried to do <code>None * 2</code>. The Return function successfully evaluated <code>50 * 2 = 100</code>.";
+    }
+
+    function resetState() {
+        document.getElementById('btn-run').disabled = false;
+        
+        const pScreen = document.getElementById('p-screen');
+        const pMem = document.getElementById('p-mem');
+        const rMem = document.getElementById('r-mem');
+
+        pScreen.style.opacity = '0';
+        pScreen.style.transform = 'scale(0.5)';
+        
+        pMem.style.opacity = '0';
+        pMem.style.transform = 'scale(0.5)';
+        pMem.classList.remove('data-error');
+        pMem.textContent = "None";
+
+        rMem.style.opacity = '0';
+        rMem.style.transform = 'scale(0.5)';
+        rMem.classList.remove('data-success');
+        rMem.textContent = "50";
+
+        document.getElementById('explanation').innerHTML = "Click <b>Run Code</b> to see what happens when you try to do math with a function that only uses <code>print()</code>.";
+    }
+</script>
+
+</body>
+</html>
